@@ -1,0 +1,83 @@
+{
+  "method": "Peak 400ms mean gyro after subtracting median stationary gyro; normalized direction; one guided trial per class; unvalidated prototype",
+  "classes": {
+    "turn_left": {
+      "file": "20261204T051714_283070Z_turn_left.csv",
+      "sha256": "5804e54710cbf0151aaafa28dfa9dd3d47f4afb75d2b036fb3165ddce019d79b",
+      "peak_sample": 10,
+      "peak_mean_dps": [
+        0.20233333333333323,
+        0.18266666666666664,
+        73.22299999999998
+      ],
+      "magnitude_dps": 73.22350739270065
+    },
+    "turn_right": {
+      "file": "20261204T051816_121582Z_turn_right.csv",
+      "sha256": "98f8a965ec0a9b86f3ebbdf664a24e9f45e92b50d24ef0fa896f00214ad41ee1",
+      "peak_sample": 198,
+      "peak_mean_dps": [
+        5.603250000000001,
+        -1.0674999999999997,
+        -113.51775000000002
+      ],
+      "magnitude_dps": 113.66096749489247
+    },
+    "head_down": {
+      "file": "20261204T051840_900132Z_head_down.csv",
+      "sha256": "5634f2787667512414a444e6c20ede5937fc5d9f723952c9e3658bdcb221ceb4",
+      "peak_sample": 690,
+      "peak_mean_dps": [
+        12.529749999999996,
+        -6.6564999999999985,
+        3.251
+      ],
+      "magnitude_dps": 14.555845159677258
+    },
+    "head_up": {
+      "file": "20261204T051909_604413Z_head_up.csv",
+      "sha256": "4f8c4cfdbfc1412d40cb04eb379080afce665a11099f2a47e7f0c017be601d38",
+      "peak_sample": 789,
+      "peak_mean_dps": [
+        -96.97593750000001,
+        7.4215625,
+        -6.569999999999999
+      ],
+      "magnitude_dps": 97.48116199525586
+    }
+  },
+  "still_file": "20261204T051632_429285Z_still.csv",
+  "still_sha256": "ef8000af41889e4f3cd05f3f212451019c9bd415d2ccf1e4334fee19f1e4a78d",
+  "gyro_baseline_dps": [
+    -2.38,
+    0.53,
+    -2.96
+  ],
+  "pairwise_cosine": [
+    [
+      0.9999999999999998,
+      -0.9986202463781298,
+      0.22458293574847313,
+      -0.0699561526689114
+    ],
+    [
+      -0.9986202463781298,
+      1.0,
+      -0.1763343358523657,
+      0.01755524664908616
+    ],
+    [
+      0.22458293574847313,
+      -0.1763343358523657,
+      1.0000000000000002,
+      -0.9062134012721244
+    ],
+    [
+      -0.0699561526689114,
+      0.01755524664908616,
+      -0.9062134012721244,
+      1.0
+    ]
+  ],
+  "mounting": "Valid only for the recorded sensor orientation; turning back is displayed as the opposite direction; no held-pose recognition."
+}

@@ -1,0 +1,39 @@
+{
+  "source_commit": "0bbdff07b2928df872d45bf909412cbd71561f94",
+  "feature_sha256": "03008f8ae6a20414d657fbfd939c6ddfedfbe73bb8cf47ded486a946d9f9b1ea",
+  "label_sha256": "708849820a9ab77d62a36f206a8c4c9e1117ce66e941b17ebce46354e2d8c1a8",
+  "seed": 6050,
+  "epochs": 250,
+  "train_rows": 10278,
+  "test_rows": 3428,
+  "accuracy": 0.9886231038506418,
+  "confusion_matrix": [
+    [
+      1189,
+      5,
+      7,
+      0
+    ],
+    [
+      4,
+      838,
+      16,
+      0
+    ],
+    [
+      1,
+      6,
+      566,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      796
+    ]
+  ],
+  "split": "stratified random windows; overlapping windows may leak across train/test; not subject independent",
+  "input": "two sensor-magnitude channels x [mean,std,variance]; not raw time series",
+  "impact": "not trained; label 4 reserved"
+}

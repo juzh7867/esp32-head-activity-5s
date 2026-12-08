@@ -1,0 +1,369 @@
+{
+  "method": "two consecutive accel-vector magnitudes above a leave-one-trial-out fitted threshold, gated by recent gyro peak",
+  "features": "acceleration vector magnitude in legacy nominal units; paired-sample minimum; gyro magnitude max over previous 100 ms and current pair",
+  "labels": "positive CSVs are the user-requested ground-impact collection and are assumed positive; negative CSVs are labeled still/head motions",
+  "positive_trials": 30,
+  "negative_trials": 12,
+  "fitted_accel_threshold_nominal": 2.125,
+  "gyro_gate_dps": 150.0,
+  "validation": "leave-one-trial-out; folds split whole CSV recordings; no independent users or other shaking activities",
+  "cv": {
+    "tp": 30,
+    "fn": 0,
+    "tn": 12,
+    "fp": 0,
+    "sensitivity": 1.0,
+    "specificity": 1.0
+  },
+  "positive_pair_peak_min_max": [
+    2.1517829653568685,
+    5.744458203346944
+  ],
+  "negative_pair_peak_min_max": [
+    1.7908943268657702,
+    2.0983612582203284
+  ],
+  "positive_sha256": {
+    "helmet-candidate-impact-2026-12-04T06-33-23-264Z.csv": "f9032151b36583989141a646b63f579927497fcc33e274400c0bfa10caa98e48",
+    "helmet-candidate-impact-2026-12-04T06-33-28-582Z.csv": "dfe3786247f24d848c1475e9dcebc3e42a880ad64c9c25218f6231b89f6e9ad1",
+    "helmet-candidate-impact-2026-12-04T06-33-33-787Z.csv": "757b4d13f0d57453fa618f6ed84bca91a07ce57ab634f56b114759f29b4c3694",
+    "helmet-candidate-impact-2026-12-04T06-33-40-479Z.csv": "a8b52a3e32a59ed5428eb3b013895c7304df6aa93588e3e0db416e66f0772cf5",
+    "helmet-candidate-impact-2026-12-04T06-33-46-035Z.csv": "d5ddeafc8994966ea177e0e1ae684dd70ce5d9583c6d164b3827dc6f89616325",
+    "helmet-candidate-impact-2026-12-04T06-33-53-923Z.csv": "e5aa726ced1b818be90d93f4af60f31d308b6a5ef819d190f0cfc9ac4a7760df",
+    "helmet-candidate-impact-2026-12-04T06-33-58-922Z.csv": "ba76db40da359497c8cd40519c441428574f16bf649d7650ea20be351ec3879a",
+    "helmet-candidate-impact-2026-12-04T06-34-03-922Z.csv": "4d8e8d39db93ce7431037b8535c60831ff4a29b8db6fe9a56c4781bf4522db25",
+    "helmet-candidate-impact-2026-12-04T06-34-09-147Z.csv": "2e5d6eb984007b9b9bef66a8b36e2ccc864bf38d733232eb6d254ec510826226",
+    "helmet-candidate-impact-2026-12-04T06-34-15-839Z.csv": "836a96dcc055346fd7af1688c19b69eb3dc922ea8448735d4c88db61d27222bb",
+    "helmet-candidate-impact-2026-12-04T06-34-20-842Z.csv": "b14ff52943f1946fa6f139612689277c53ce5cd1c5e0b1c5895daec3200bb80d",
+    "helmet-candidate-impact-2026-12-04T06-34-25-842Z.csv": "c82dfdd6983e20b638a491ca7504ebac1dd8ac1201b393f6ab8678d3372f4e63",
+    "helmet-candidate-impact-2026-12-04T06-34-31-324Z.csv": "1f4d290ecc62eb10fe41642c41729477f709b3d56cab11cc8b8d3b58c9bdaf1b",
+    "helmet-candidate-impact-2026-12-04T06-34-37-182Z.csv": "cf7842e5a2ac77a08551c4719a38ab8c736a0aea69bc5ad88cc5f4247afa085c",
+    "helmet-candidate-impact-2026-12-04T06-34-42-191Z.csv": "461dd409c6bdd132ee56e7f6766caa8acc42d136bb5ca210f1b8a0397262d2a3",
+    "helmet-candidate-impact-2026-12-04T06-34-47-278Z.csv": "a156df6c4a72d47d4702501bceef047a336c7e57326e19931da31bad10cc3457",
+    "helmet-candidate-impact-2026-12-04T06-34-52-486Z.csv": "3d6b6404a3bd05f335ab0fe487ac9bddb1499910332ab9df4626965f3e6869fd",
+    "helmet-candidate-impact-2026-12-04T06-34-58-061Z.csv": "9cbd685fb348d0e5b7ce9d9b75d9844e4264aba542c02bfedf625337e4f90405",
+    "helmet-candidate-impact-2026-12-04T06-35-04-344Z.csv": "8f044e299007c7bbe970db246722f1849bc8fbe1bee00f264560c7a325d4f803",
+    "helmet-candidate-impact-2026-12-04T06-35-10-179Z.csv": "a0ff3c95540055e26bd0def1ddb7dbfc78a4b14b218a63592243c8704b847320",
+    "helmet-candidate-impact-2026-12-04T06-35-15-182Z.csv": "a1d0bd47eaedfc0ef782bc6e413b9d52107c31ff2d16b4f8cd02ee17db1d296e",
+    "helmet-candidate-impact-2026-12-04T06-35-20-237Z.csv": "460ad13f41ee2832e78af460bfa88a3c9b61a3cb9d7dab254af76acba9d31bd6",
+    "helmet-candidate-impact-2026-12-04T06-35-26-077Z.csv": "987cba16a1eed8d9b64d821e3ba302a888130a741a2ae4529fe6abc2568d7de4",
+    "helmet-candidate-impact-2026-12-04T06-35-31-590Z.csv": "b502ec1e5021566cf3aa6b462ec260a96e33a30d34f009c2891d164ab98f76c3",
+    "helmet-candidate-impact-2026-12-04T06-35-36-591Z.csv": "59a78b198cbefdf46ccd60a840735da8fca9859a3e519e80fec746ec354447f7",
+    "helmet-candidate-impact-2026-12-04T06-35-41-796Z.csv": "b852c31c76705e4bcfc8967aab0b05ded7784fe39bf9ed4d87e739b67af0b1b2",
+    "helmet-candidate-impact-2026-12-04T06-35-54-834Z.csv": "016250b3e4d6aed32547a5fe125fcf9f357b5c34451e12a87e30effbcfa0489d",
+    "helmet-candidate-impact-2026-12-04T06-35-59-847Z.csv": "480486c3c2e80c0ebe18af2c05ea58173b47f84712e548e97ac85552112ecdea",
+    "helmet-candidate-impact-2026-12-04T06-36-05-488Z.csv": "8c9f4cc31098cf527cd6d78bbf36ec8b162904cab496c525cae7937cf39a0015",
+    "helmet-candidate-impact-2026-12-04T06-36-15-483Z.csv": "e645fd62ff9661598bc12d43c1e30573f26b1a895ee298ae14d91defb97299d8"
+  },
+  "negative_sha256": {
+    "20261204T022914_651912Z_still.csv": "ab6776793a73c1ad3430ac678ca296bbb99b0cca56cc371a0820c3f14b1db354",
+    "20261204T022945_516786Z_turn_left.csv": "3c2a0751823f718b95dea4c1eb1e0b1e75705f35f3dfc0409bc3e0f7f2c193ea",
+    "20261204T023013_468550Z_turn_right.csv": "ceeb2abbbe3b44c834aab2a6432767827edfa5929dc847e02a8dabc61f07e5cd",
+    "20261204T023038_218775Z_head_down.csv": "3661870844b8528dd7ffe50c37c0befbc693f4c0981ad3bd7cbb3f1c2439412a",
+    "20261204T023100_977246Z_head_up.csv": "92a53083cb8e23cd30523705941fef90c41e34a1e2e883ed61b282ba994e633f",
+    "20261204T024906_511117Z_still.csv": "e1cf9f1a882fea24176ec3d6ac051ea59fc342f247dc5709617b86377e223ab2",
+    "20261204T051632_429285Z_still.csv": "ef8000af41889e4f3cd05f3f212451019c9bd415d2ccf1e4334fee19f1e4a78d",
+    "20261204T051714_283070Z_turn_left.csv": "5804e54710cbf0151aaafa28dfa9dd3d47f4afb75d2b036fb3165ddce019d79b",
+    "20261204T051740_391692Z_turn_right.csv": "eaa483e08efe212f86a8965b7d02e43b5b1e113c7c17c712bb3ce3a27096cd8a",
+    "20261204T051816_121582Z_turn_right.csv": "98f8a965ec0a9b86f3ebbdf664a24e9f45e92b50d24ef0fa896f00214ad41ee1",
+    "20261204T051840_900132Z_head_down.csv": "5634f2787667512414a444e6c20ede5937fc5d9f723952c9e3658bdcb221ceb4",
+    "20261204T051909_604413Z_head_up.csv": "4f8c4cfdbfc1412d40cb04eb379080afce665a11099f2a47e7f0c017be601d38"
+  },
+  "folds": [
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-33-23-264Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-33-28-582Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-33-33-787Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-33-40-479Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-33-46-035Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-33-53-923Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-33-58-922Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-34-03-922Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-34-09-147Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-34-15-839Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-34-20-842Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-34-25-842Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-34-31-324Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-34-37-182Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-34-42-191Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-34-47-278Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-34-52-486Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-34-58-061Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-35-04-344Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-35-10-179Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-35-15-182Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-35-20-237Z.csv",
+      "label": "impact",
+      "threshold": 2.131403,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-35-26-077Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-35-31-590Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-35-36-591Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-35-41-796Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-35-54-834Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-35-59-847Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-36-05-488Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "helmet-candidate-impact-2026-12-04T06-36-15-483Z.csv",
+      "label": "impact",
+      "threshold": 2.125072,
+      "predicted": "impact",
+      "correct": true
+    },
+    {
+      "held_out": "20261204T022914_651912Z_still.csv",
+      "label": "non_impact",
+      "threshold": 2.125072,
+      "predicted": "non_impact",
+      "correct": true
+    },
+    {
+      "held_out": "20261204T022945_516786Z_turn_left.csv",
+      "label": "non_impact",
+      "threshold": 2.125072,
+      "predicted": "non_impact",
+      "correct": true
+    },
+    {
+      "held_out": "20261204T023013_468550Z_turn_right.csv",
+      "label": "non_impact",
+      "threshold": 2.125072,
+      "predicted": "non_impact",
+      "correct": true
+    },
+    {
+      "held_out": "20261204T023038_218775Z_head_down.csv",
+      "label": "non_impact",
+      "threshold": 2.125072,
+      "predicted": "non_impact",
+      "correct": true
+    },
+    {
+      "held_out": "20261204T023100_977246Z_head_up.csv",
+      "label": "non_impact",
+      "threshold": 2.073602,
+      "predicted": "non_impact",
+      "correct": true
+    },
+    {
+      "held_out": "20261204T024906_511117Z_still.csv",
+      "label": "non_impact",
+      "threshold": 2.125072,
+      "predicted": "non_impact",
+      "correct": true
+    },
+    {
+      "held_out": "20261204T051632_429285Z_still.csv",
+      "label": "non_impact",
+      "threshold": 2.125072,
+      "predicted": "non_impact",
+      "correct": true
+    },
+    {
+      "held_out": "20261204T051714_283070Z_turn_left.csv",
+      "label": "non_impact",
+      "threshold": 2.125072,
+      "predicted": "non_impact",
+      "correct": true
+    },
+    {
+      "held_out": "20261204T051740_391692Z_turn_right.csv",
+      "label": "non_impact",
+      "threshold": 2.125072,
+      "predicted": "non_impact",
+      "correct": true
+    },
+    {
+      "held_out": "20261204T051816_121582Z_turn_right.csv",
+      "label": "non_impact",
+      "threshold": 2.125072,
+      "predicted": "non_impact",
+      "correct": true
+    },
+    {
+      "held_out": "20261204T051840_900132Z_head_down.csv",
+      "label": "non_impact",
+      "threshold": 2.125072,
+      "predicted": "non_impact",
+      "correct": true
+    },
+    {
+      "held_out": "20261204T051909_604413Z_head_up.csv",
+      "label": "non_impact",
+      "threshold": 2.125072,
+      "predicted": "non_impact",
+      "correct": true
+    }
+  ],
+  "limits": "Small, single-device dataset. Nominal acceleration is not validated dynamic g. This prototype is not a safety or injury detector."
+}

@@ -1,0 +1,7 @@
+.pio/
+.vscode/
+*.log
+
+__pycache__/
+data/head_gestures/
+data/accel_calibration/

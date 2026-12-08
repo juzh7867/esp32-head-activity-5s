@@ -1,0 +1,185 @@
+{
+  "method": "acceleration saturation or sharp high-magnitude pulse gated by simultaneous gyro magnitude >= 180 dps",
+  "validation": "retrospective tuning on the same examples; no independent test; positive labels confirmed by user; negatives include only stationary and head motions",
+  "positive_trials": 7,
+  "positive_trials_triggered": 7,
+  "positive_pulse_only": 0,
+  "negative_trials": 12,
+  "negative_trials_triggered": 0,
+  "negative_pulse_only": 0,
+  "impact_trials": [
+    {
+      "candidate": true,
+      "pulse": false,
+      "name": "helmet-candidate-impact-2026-12-04T01-53-33-989Z.csv",
+      "sha256": "668ae40cd48dc605eec0845b0124b8502c3045b7b6115f768533fb9f3c811036",
+      "samples": 501,
+      "clip_hits": 2,
+      "axis_abs_max_g": 3.9999
+    },
+    {
+      "candidate": true,
+      "pulse": false,
+      "name": "helmet-candidate-impact-2026-12-04T03-43-21-662Z.csv",
+      "sha256": "4f86822878cb1653d05dcd7aa30454a0d47839f997f2ffd6e8d0caa814ffbc76",
+      "samples": 501,
+      "clip_hits": 1,
+      "axis_abs_max_g": 3.9999
+    },
+    {
+      "candidate": true,
+      "pulse": false,
+      "name": "helmet-candidate-impact-2026-12-04T03-43-29-770Z.csv",
+      "sha256": "a6a715987b3282fa017d761cc1b1ab07018e28ede9b3ec184b022609e7aa0d0a",
+      "samples": 501,
+      "clip_hits": 2,
+      "axis_abs_max_g": 3.9999
+    },
+    {
+      "candidate": true,
+      "pulse": false,
+      "name": "helmet-candidate-impact-2026-12-04T03-43-38-566Z.csv",
+      "sha256": "c1da183aa1b21f810777641181a7310a200311f47f1560aac0d898043097eb3c",
+      "samples": 501,
+      "clip_hits": 14,
+      "axis_abs_max_g": 4.0
+    },
+    {
+      "candidate": true,
+      "pulse": false,
+      "name": "helmet-candidate-impact-2026-12-04T03-43-43-922Z.csv",
+      "sha256": "92d88b098f2a99fe911cda87dedc12225630ae9e616bec842cc1807865984983",
+      "samples": 501,
+      "clip_hits": 17,
+      "axis_abs_max_g": 4.0
+    },
+    {
+      "candidate": true,
+      "pulse": false,
+      "name": "helmet-candidate-impact-2026-12-04T03-43-48-921Z.csv",
+      "sha256": "df8df2569e2a76f203fe0120adc010ea5adf18886d0172b79820740afd052041",
+      "samples": 501,
+      "clip_hits": 112,
+      "axis_abs_max_g": 4.0
+    },
+    {
+      "candidate": true,
+      "pulse": false,
+      "name": "helmet-candidate-impact-2026-12-04T03-43-53-920Z.csv",
+      "sha256": "40fcd1b14a48e53d1851a86d20277b29f00c678b6b7dc253463dfbf81926e5d4",
+      "samples": 501,
+      "clip_hits": 93,
+      "axis_abs_max_g": 4.0
+    }
+  ],
+  "normal_trials": [
+    {
+      "candidate": false,
+      "pulse": false,
+      "name": "20261204T022914_651912Z_still.csv",
+      "sha256": "ab6776793a73c1ad3430ac678ca296bbb99b0cca56cc371a0820c3f14b1db354",
+      "samples": 802,
+      "clip_hits": 0,
+      "axis_abs_max_g": 1.8398
+    },
+    {
+      "candidate": false,
+      "pulse": false,
+      "name": "20261204T022945_516786Z_turn_left.csv",
+      "sha256": "3c2a0751823f718b95dea4c1eb1e0b1e75705f35f3dfc0409bc3e0f7f2c193ea",
+      "samples": 801,
+      "clip_hits": 0,
+      "axis_abs_max_g": 1.8274
+    },
+    {
+      "candidate": false,
+      "pulse": false,
+      "name": "20261204T023013_468550Z_turn_right.csv",
+      "sha256": "ceeb2abbbe3b44c834aab2a6432767827edfa5929dc847e02a8dabc61f07e5cd",
+      "samples": 806,
+      "clip_hits": 0,
+      "axis_abs_max_g": 1.7954
+    },
+    {
+      "candidate": false,
+      "pulse": false,
+      "name": "20261204T023038_218775Z_head_down.csv",
+      "sha256": "3661870844b8528dd7ffe50c37c0befbc693f4c0981ad3bd7cbb3f1c2439412a",
+      "samples": 807,
+      "clip_hits": 0,
+      "axis_abs_max_g": 1.9619
+    },
+    {
+      "candidate": false,
+      "pulse": false,
+      "name": "20261204T023100_977246Z_head_up.csv",
+      "sha256": "92a53083cb8e23cd30523705941fef90c41e34a1e2e883ed61b282ba994e633f",
+      "samples": 807,
+      "clip_hits": 0,
+      "axis_abs_max_g": 2.1008
+    },
+    {
+      "candidate": false,
+      "pulse": false,
+      "name": "20261204T024906_511117Z_still.csv",
+      "sha256": "e1cf9f1a882fea24176ec3d6ac051ea59fc342f247dc5709617b86377e223ab2",
+      "samples": 807,
+      "clip_hits": 0,
+      "axis_abs_max_g": 1.855
+    },
+    {
+      "candidate": false,
+      "pulse": false,
+      "name": "20261204T051632_429285Z_still.csv",
+      "sha256": "ef8000af41889e4f3cd05f3f212451019c9bd415d2ccf1e4334fee19f1e4a78d",
+      "samples": 501,
+      "clip_hits": 0,
+      "axis_abs_max_g": 1.7952
+    },
+    {
+      "candidate": false,
+      "pulse": false,
+      "name": "20261204T051714_283070Z_turn_left.csv",
+      "sha256": "5804e54710cbf0151aaafa28dfa9dd3d47f4afb75d2b036fb3165ddce019d79b",
+      "samples": 802,
+      "clip_hits": 0,
+      "axis_abs_max_g": 1.802
+    },
+    {
+      "candidate": false,
+      "pulse": false,
+      "name": "20261204T051740_391692Z_turn_right.csv",
+      "sha256": "eaa483e08efe212f86a8965b7d02e43b5b1e113c7c17c712bb3ce3a27096cd8a",
+      "samples": 801,
+      "clip_hits": 0,
+      "axis_abs_max_g": 1.7937
+    },
+    {
+      "candidate": false,
+      "pulse": false,
+      "name": "20261204T051816_121582Z_turn_right.csv",
+      "sha256": "98f8a965ec0a9b86f3ebbdf664a24e9f45e92b50d24ef0fa896f00214ad41ee1",
+      "samples": 807,
+      "clip_hits": 0,
+      "axis_abs_max_g": 2.0652
+    },
+    {
+      "candidate": false,
+      "pulse": false,
+      "name": "20261204T051840_900132Z_head_down.csv",
+      "sha256": "5634f2787667512414a444e6c20ede5937fc5d9f723952c9e3658bdcb221ceb4",
+      "samples": 801,
+      "clip_hits": 0,
+      "axis_abs_max_g": 1.8188
+    },
+    {
+      "candidate": false,
+      "pulse": false,
+      "name": "20261204T051909_604413Z_head_up.csv",
+      "sha256": "4f8c4cfdbfc1412d40cb04eb379080afce665a11099f2a47e7f0c017be601d38",
+      "samples": 801,
+      "clip_hits": 0,
+      "axis_abs_max_g": 1.8384
+    }
+  ]
+}
