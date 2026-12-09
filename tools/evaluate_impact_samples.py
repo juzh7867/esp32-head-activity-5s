@@ -1,28 +1,47 @@
 #!/usr/bin/env python3
-"""Evaluate provisional saturation heuristic against locally labeled trials."""
-import argparse,csv,hashlib,json,subprocess,tempfile
+"""Replay two user-supplied folders; labels are not independently verified."""
+import argparse
+import hashlib
+import json
+import math
+import subprocess
+import tempfile
 from pathlib import Path
+from replay_impact_csv import inspect, ROOT
 
-def inspect(path,runner):
-    with path.open(newline='',encoding='utf-8-sig') as f: rows=list(csv.DictReader(f))
-    if not rows: raise ValueError(f'empty file: {path}')
-    peaks=[max(abs(float(row[k])) for k in ('ax_g','ay_g','az_g')) for row in rows]
-    inputs=''.join(' '.join(row[k] for k in ('ax_g','ay_g','az_g','gx_dps','gy_dps','gz_dps'))+' '+str(i*10)+'\n' for i,row in enumerate(rows))
-    lines=subprocess.run([runner],input=inputs,text=True,capture_output=True,check=True).stdout.splitlines()
-    candidate=any(line.split()[0]=='1' for line in lines)
-    pulse=any(line.split()[1]=='1' for line in lines)
-    return {'candidate':candidate,'pulse':pulse,'name':path.name,'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
-            'samples':len(rows),'clip_hits':sum(v>=3.95 for v in peaks),'axis_abs_max_g':max(peaks)}
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--impact-dir',type=Path,required=True);p.add_argument('--normal-dir',type=Path,required=True);p.add_argument('--out',type=Path,default=Path('training/impact_candidate_evaluation.json'));args=p.parse_args()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--impact-dir', type=Path, required=True)
+    p.add_argument('--normal-dir', type=Path, required=True)
+    p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--gyro-bias', type=float, nargs=3, metavar=('X','Y','Z'))
+    p.add_argument('--compiler', default='c++')
+    args = p.parse_args()
+    if args.gyro_bias and not all(math.isfinite(x) for x in args.gyro_bias):
+        p.error('gyro bias must be finite')
+    impact = sorted(args.impact_dir.glob('*.csv'))
+    normal = sorted(args.normal_dir.glob('*.csv'))
+    if not impact or not normal:
+        p.error('both folders must contain at least one CSV')
     with tempfile.TemporaryDirectory() as tmp:
-        runner=str(Path(tmp)/'impact_replay')
-        source=Path(__file__).resolve().parents[1]/'tests/impact_replay.cpp'
-        subprocess.run(['c++','-std=c++11','-O2',str(source),'-o',runner],check=True)
-        impacts=[inspect(p,runner) for p in sorted(args.impact_dir.glob('helmet-candidate-impact-*.csv'))]
-        normals=[inspect(p,runner) for p in sorted(args.normal_dir.glob('*.csv'))]
-    if not impacts or not normals: raise ValueError('both positive and negative trials are required')
-    result={'method':'acceleration saturation or sharp high-magnitude pulse gated by simultaneous gyro magnitude >= 180 dps','validation':'retrospective tuning on the same examples; no independent test; positive labels confirmed by user; negatives include only stationary and head motions','positive_trials':len(impacts),'positive_trials_triggered':sum(x['candidate'] for x in impacts),'positive_pulse_only':sum(x['pulse'] for x in impacts),'negative_trials':len(normals),'negative_trials_triggered':sum(x['candidate'] for x in normals),'negative_pulse_only':sum(x['pulse'] for x in normals),'impact_trials':impacts,'normal_trials':normals}
-    args.out.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({k:v for k,v in result.items() if not isinstance(v,list)},indent=2))
-if __name__=='__main__':main()
+        runner = Path(tmp)/'impact_csv_replay.exe'
+        subprocess.run([args.compiler,'-std=c++11','-O2',str(ROOT/'tests/impact_csv_replay.cpp'),'-o',str(runner)],check=True)
+        records = [{'supplied_group':group, **inspect(path,runner,args.gyro_bias or (0,0,0))}
+                   for group,paths in [('candidate_impact',impact),('non_impact',normal)] for path in paths]
+    hashes = [r['sha256'] for r in records]
+    result = {
+        'rule_sha256': hashlib.sha256((ROOT/'src/impact_candidate.h').read_bytes()).hexdigest(),
+        'limitations': ['Folder names are supplied labels, not verified ground truth.',
+                        'Gap recordings cannot be exactly replayed; gyro bias is unknown unless supplied.',
+                        'Candidate-selected recordings cannot establish sensitivity or false-negative rate.',
+                        'No independent validation or performance rate is implied.'],
+        'gyro_bias_dps': args.gyro_bias or [0,0,0],
+        'gyro_bias_was_supplied': args.gyro_bias is not None,
+        'duplicate_file_hashes': sorted({h for h in hashes if hashes.count(h)>1}),
+        'recordings': records,
+    }
+    args.out.write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
+    print(f'Wrote {len(records)} recordings to {args.out}')
+
+if __name__ == '__main__': main()

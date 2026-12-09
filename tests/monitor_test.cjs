@@ -34,7 +34,7 @@ vm.runInContext(`port={};sensorReady=true;calibrating=true;onLine(JSON.stringify
 assert.match(element('calibrationStatus').textContent,/正在校準/);
 vm.runInContext(`onLine(JSON.stringify({type:'calibration',status:'ok'}))`,ctx);
 assert.match(element('calibrationStatus').textContent,/校準完成/);
-for(const name of ['turn_left','turn_right','head_down','head_up']) assert(html.includes(`value="${name}"`));
+for(const name of ['turn_left','turn_right','head_down','head_up','walking','running','jumping','adjust_helmet']) assert(html.includes(`value="${name}"`));
 vm.runInContext(`port={};onLine(JSON.stringify({type:'activity_state',sensor:true,valid:true,headMotionValid:true,headMotion:'turn_left',activityLevel:1,confidence:.5,ttlMs:1200}))`,ctx);
 assert.equal(element('headMotion').textContent,'左轉頭');
 vm.runInContext(`onLine(JSON.stringify({type:'activity_state',sensor:false,valid:false,headMotionValid:false,headMotion:'turn_left',ttlMs:1200}))`,ctx);
@@ -43,6 +43,8 @@ vm.runInContext(`onLine(JSON.stringify({type:'activity_state',sensor:true,valid:
 assert.equal(element('state').textContent,'疑似撞擊');
 assert.equal(element('confidence').textContent,'—');
 assert.match(element('explanation').textContent,/撞擊候選/);
+vm.runInContext(`onLine(JSON.stringify({type:'activity_state',sensor:true,valid:true,activityLevel:4,confidence:null,impactCandidate:true,impactReason:'clip_rotation',ttlMs:1200}))`,ctx);
+assert.match(element('explanation').textContent,/量程上限/);
 vm.runInContext(`onLine(JSON.stringify({type:'pose_calibration',step:'upright',status:'ok'}));onLine(JSON.stringify({type:'activity_state',sensor:true,valid:true,activityLevel:0,poseValid:true,pitchDeg:12.3,rollDeg:-5.4,yawDeg:20.0,ttlMs:1200}))`,ctx);
 assert.match(element('poseStatus').textContent,/第一步完成/);
 assert.equal(element('posePitch').textContent,'12.3°');
