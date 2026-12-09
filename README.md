@@ -66,7 +66,7 @@ python tests/verify_cnn.py /path/to/FeatMat.csv
 
 專案附帶的歷史 `impact_samples_combined.csv` 在第一段尚未結束時中斷，最後一列不完整；不能用它重現歷史報告中 30 段的結果。原有報告數字也有互相不一致之處，需取得完整原始檔後重新核對。
 
-獨立撞擊測試的收集、人工核對與逐事件判斷見 [IMPACT_TESTING.md](IMPACT_TESTING.md)。
+獨立撞擊測試的收集、人工核對與逐事件判斷見 [IMPACT_TESTING.md](IMPACT_TESTING.md)。 網路模型的任務、授權與感測器適配評估見 [training/IMPACT_MODEL_RESEARCH.md](training/IMPACT_MODEL_RESEARCH.md)。
 
 ### 回放已收集的資料
 
