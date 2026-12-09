@@ -6,6 +6,10 @@
 #include "stationary_detection.h"
 #include "head_motion.h"
 #include "impact_candidate.h"
+#include "fifo_batch.h"
+#include "output_validity.h"
+#include "imu_config_check.h"
+#include "fifo_reset.h"
 #include "accel_transform.h"
 #include "head_pose.h"
 
@@ -27,10 +31,8 @@ constexpr uint32_t SAMPLE_STALE_MS = 300;
 constexpr uint16_t WINDOW_SAMPLES = 1000;  // Source-compatible 10 s at 100 Hz.
 constexpr uint16_t MODEL_UPDATE_SAMPLES = 100;
 constexpr uint16_t MIN_MODEL_SAMPLES = 200;  // Preliminary scores; validity still requires 1000 samples.
-constexpr uint8_t FIFO_FRAME_BYTES = 12;
-constexpr uint8_t MAX_FIFO_FRAMES = 8;
 constexpr float LPF_ALPHA = 0.239057f;  // 5 Hz low-pass at 100 Hz.
-constexpr char FIRMWARE_ID[] = "head-activity-5s-cnn-v2-fused-impact";
+constexpr char FIRMWARE_ID[] = "head-activity-cnn-impact-research-v5";
 
 struct SensorReading {
   float ax, ay, az;
@@ -83,6 +85,7 @@ CaptureSample captureQueue[CAPTURE_QUEUE_SIZE];
 uint8_t captureHead = 0, captureTail = 0, captureCount = 0;
 bool captureStopPending = false;
 bool modelReady = false;
+bool inferenceFailed = false;
 ImpactCandidate impactCandidate;
 float measuredAccel[3]{}, measuredMagnitude = 0, impactPeak = 0, previousMagnitude = 0;
 bool impactPeakAvailable = false, impactPeakClipped = false, previousClipped = false, havePreviousMagnitude = false;
@@ -106,7 +109,19 @@ bool readRegisters(uint8_t reg, uint8_t *data, uint8_t length) {
   return I2Cdev::readBytes(MPU_ADDRESS, reg, length, data, 20, &Wire) == length;
 }
 
-void clearHistory() {
+struct FifoRegisterBus {
+  bool readUser(uint8_t &value) { return readRegisters(MPU6050_RA_USER_CTRL, &value, 1); }
+  bool writeUser(uint8_t value) { return I2Cdev::writeByte(MPU_ADDRESS, MPU6050_RA_USER_CTRL, value, &Wire); }
+  bool readCount(uint16_t &value) {
+    uint8_t bytes[2]{};
+    if (!readRegisters(MPU6050_RA_FIFO_COUNTH, bytes, 2)) return false;
+    value = (static_cast<uint16_t>(bytes[0]) << 8) | bytes[1];
+    return true;
+  }
+};
+bool resetFifoChecked() { FifoRegisterBus bus; return resetAndEnableFifo(bus); }
+
+void clearHistory(bool preserveImpact = false) {
   historyIndex = 0;
   historyCount = 0;
   samplesSinceDecision = 0;
@@ -116,12 +131,19 @@ void clearHistory() {
     for (int j = 0; j < 3; ++j) headGyroWindow[i][j] = 0;
   filterReady = false;
   modelReady = false;
+  inferenceFailed = false;
   pendingClass = currentClass;
   pendingCount = 0;
   stationaryCount = 0;
-  impactCandidate.reset();
-  measuredMagnitude = impactPeak = previousMagnitude = 0;
-  impactPeakAvailable = impactPeakClipped = previousClipped = havePreviousMagnitude = false;
+  if (preserveImpact) {
+    impactCandidate.clearSampleHistory();
+  } else {
+    impactCandidate.reset();
+    impactPeak = 0;
+    impactPeakAvailable = impactPeakClipped = false;
+  }
+  measuredMagnitude = previousMagnitude = 0;
+  previousClipped = havePreviousMagnitude = false;
   headPose.reset();
   lastValidSampleMs = 0;
 }
@@ -143,15 +165,22 @@ bool configureImu() {
   imu.setXGyroFIFOEnabled(true);
   imu.setYGyroFIFOEnabled(true);
   imu.setZGyroFIFOEnabled(true);
-  imu.resetFIFO();
-  imu.setFIFOEnabled(true);
+  // Read INT_STATUS explicitly; other reads must not clear the overflow flag.
+  imu.setInterruptLatchClear(false);
+  imu.setIntFIFOBufferOverflowEnabled(true);
+  if (!resetFifoChecked()) return false;
   delay(30);
 
-  uint8_t fifoEnable = 0;
-  uint8_t userControl = 0;
+  uint8_t fifoEnable = 0, userControl = 0, power = 0, intEnable = 0, intPin = 0;
+  uint8_t config[4]{}; // SMPLRT_DIV, CONFIG, GYRO_CONFIG, ACCEL_CONFIG.
   return readRegisters(MPU6050_RA_FIFO_EN, &fifoEnable, 1) &&
          readRegisters(MPU6050_RA_USER_CTRL, &userControl, 1) &&
-         (fifoEnable & 0x78) == 0x78 && (userControl & 0x40) != 0;
+         readRegisters(MPU6050_RA_SMPLRT_DIV, config, sizeof(config)) &&
+         readRegisters(MPU6050_RA_PWR_MGMT_1, &power, 1) &&
+         readRegisters(MPU6050_RA_INT_ENABLE, &intEnable, 1) &&
+         readRegisters(MPU6050_RA_INT_PIN_CFG, &intPin, 1) &&
+         imuConfigurationMatches(fifoEnable, userControl, config[0], config[1],
+                                 config[2], config[3], power, intEnable, intPin);
 }
 
 bool recoverImu() {
@@ -204,7 +233,7 @@ bool calibrateGyroscope() {
   }
   uint8_t ignored = 0;
   readRegisters(MPU6050_RA_INT_STATUS, &ignored, 1);
-  imu.resetFIFO();
+  if (!resetFifoChecked()) return false;
   if (valid < 180) return false;
   for (int j = 0; j < 3; ++j) {
     const double mean = sum[j] / valid;
@@ -216,8 +245,18 @@ bool calibrateGyroscope() {
   return true;
 }
 
-bool readFifo(SensorReading *frames, uint8_t &frameCount) {
+bool discardOverflowedFifo(uint16_t knownBytes) {
+  // The number overwritten before detection is unknown. This is a lower
+  // bound that always changes on overflow, so capture clients mark the gap.
+  fifoDropCount += max<uint32_t>(1, knownBytes / FIFO_FRAME_BYTES);
+  if (!resetFifoChecked()) return false;
+  clearHistory(true);
+  return true;
+}
+
+bool readFifo(SensorReading *frames, uint8_t &frameCount, bool &morePending) {
   frameCount = 0;
+  morePending = false;
   uint8_t status = 0;
   uint8_t countBytes[2]{};
   if (!readRegisters(MPU6050_RA_INT_STATUS, &status, 1) ||
@@ -226,26 +265,25 @@ bool readFifo(SensorReading *frames, uint8_t &frameCount) {
   }
   uint16_t fifoCount = (static_cast<uint16_t>(countBytes[0]) << 8) | countBytes[1];
   if ((status & (1U << MPU6050_INTERRUPT_FIFO_OFLOW_BIT)) || fifoCount >= 1024) {
-    fifoDropCount += fifoCount / FIFO_FRAME_BYTES;
-    imu.resetFIFO();
-    clearHistory();
-    return true;
+    return discardOverflowedFifo(fifoCount);
   }
-  uint16_t completeFrames = fifoCount / FIFO_FRAME_BYTES;
-  if (!completeFrames) return true;
-
+  const FifoBatch batch = planFifoBatch(fifoCount);
+  if (!batch.frames) return true;
+  // Always consume the oldest frames first. Drain a backlog over successive
+  // loop iterations instead of discarding the samples that may contain impact.
+  const uint8_t completeFrames = batch.frames;
+  morePending = batch.morePending;
   uint8_t raw[MAX_FIFO_FRAMES * FIFO_FRAME_BYTES]{};
-  while (completeFrames > MAX_FIFO_FRAMES) {
-    const uint8_t discard = static_cast<uint8_t>(
-        min<uint16_t>(completeFrames - MAX_FIFO_FRAMES, MAX_FIFO_FRAMES));
-    if (!readRegisters(MPU6050_RA_FIFO_R_W, raw, discard * FIFO_FRAME_BYTES)) {
-      return false;
-    }
-    fifoDropCount += discard;
-    completeFrames -= discard;
-  }
   const uint8_t byteCount = completeFrames * FIFO_FRAME_BYTES;
   if (!readRegisters(MPU6050_RA_FIFO_R_W, raw, byteCount)) return false;
+  // Overflow may have happened after the first status/count read. Discard the
+  // batch before parsing so overwritten FIFO bytes cannot form fake samples.
+  uint8_t statusAfter = 0;
+  if (!readRegisters(MPU6050_RA_INT_STATUS, &statusAfter, 1)) return false;
+  if (statusAfter & (1U << MPU6050_INTERRUPT_FIFO_OFLOW_BIT)) {
+    morePending = false;
+    return discardOverflowedFifo(fifoCount);
+  }
 
   frameCount = static_cast<uint8_t>(completeFrames);
   for (uint8_t i = 0; i < frameCount; ++i) {
@@ -331,8 +369,10 @@ void classify() {
 
   if (!evaluateActivityCnn(lastFeatures, classScores, normalizedFeatures, convolutionActivations)) {
     modelReady = false;
+    inferenceFailed = true;
     return;
   }
+  inferenceFailed = false;
   uint8_t best = 0;
   float bestAdjusted = -100.0f;
   for (uint8_t candidate = 0; candidate < 4; ++candidate) {
@@ -429,7 +469,8 @@ void emitState(uint32_t now, bool force = false) {
   lastOutputMs = now;
   const bool sensorReady = lastValidSampleMs && now - lastValidSampleMs < 500;
   const bool impactActive = sensorReady && impactCandidate.active(now);
-  const bool valid = sensorReady && (impactActive || (modelReady && historyCount == WINDOW_SAMPLES));
+  const bool valid = activityOutputValid(sensorReady, inferenceFailed, impactActive,
+                                         modelReady && historyCount == WINDOW_SAMPLES);
   const uint8_t outputClass = impactActive ? 4 : currentClass;
   const bool headValid = sensorReady && headGyroCount == HEAD_WINDOW;
   float headScore = 0;
@@ -458,6 +499,9 @@ void emitState(uint32_t now, bool force = false) {
   }
   if (sensorReady && impactPeakAvailable) snprintf(peakJson, sizeof(peakJson), "%.4f", impactPeak);
   else snprintf(peakJson, sizeof(peakJson), "null");
+  const char *impactReason = !impactActive ? "null" :
+      impactCandidate.lastTriggerFlags == 1 ? "\"clip_rotation\"" :
+      impactCandidate.lastTriggerFlags == 2 ? "\"pulse_rotation\"" : "\"both\"";
   char confidenceJson[24];
   if (impactActive) snprintf(confidenceJson, sizeof(confidenceJson), "null");
   else snprintf(confidenceJson, sizeof(confidenceJson), "%.3f", confidence);
@@ -465,13 +509,13 @@ void emitState(uint32_t now, bool force = false) {
       "{\"type\":\"activity_state\",\"version\":1,\"firmware\":\"%s\","
       "\"seq\":%lu,\"t\":%lu,\"sensor\":%s,\"valid\":%s,"
       "\"activity\":\"%s\",\"activityLevel\":%u,\"confidence\":%s,"
-      "\"headMotion\":\"%s\",\"headMotionValid\":%s,\"headMotionScore\":%.3f,\"impactCandidate\":%s,"
+      "\"headMotion\":\"%s\",\"headMotionValid\":%s,\"headMotionScore\":%.3f,\"impactCandidate\":%s,\"impactReason\":%s,"
       "\"accelCalG\":%s,\"accelMagnitudeG\":%s,\"impactPeakG\":%s,\"impactPeakMayBeClipped\":%s,"
       "\"poseValid\":%s,\"pitchDeg\":%s,\"rollDeg\":%s,\"yawDeg\":%s,\"ttlMs\":1200}\n",
       FIRMWARE_ID, ++sequenceNumber, now,
       sensorReady ? "true" : "false", valid ? "true" : "false",
       className(outputClass), outputClass, confidenceJson,
-      headName, headValid ? "true" : "false", headScore, impactActive ? "true" : "false",
+      headName, headValid ? "true" : "false", headScore, impactActive ? "true" : "false", impactReason,
       accelJson, magnitudeJson, peakJson, impactPeakAvailable && impactPeakClipped ? "true" : "false",
       poseValid ? "true" : "false", pitchJson, rollJson, yawJson);
 }
@@ -533,7 +577,8 @@ void processCommand(String command) {
     if (captureStopPending || captureEnabled) return;
     captureSequence = 0; captureSerialDrops = 0;
     captureHead = captureTail = captureCount = 0; captureEnabled = true;
-    Serial.printf("{\"type\":\"capture_ack\",\"enabled\":true,\"rateHz\":100}\n");
+    Serial.printf("{\"type\":\"capture_ack\",\"enabled\":true,\"rateHz\":100,\"gyroBiasDps\":[%.3f,%.3f,%.3f]}\n",
+                  gyroBiasX, gyroBiasY, gyroBiasZ);
     return;
   }
   if (command.equalsIgnoreCase("API CAPTURE STOP")) {
@@ -649,13 +694,15 @@ void loop() {
 
   SensorReading frames[MAX_FIFO_FRAMES]{};
   uint8_t frameCount = 0;
-  if (!readFifo(frames, frameCount)) {
+  bool morePending = false;
+  if (!readFifo(frames, frameCount, morePending)) {
     ++i2cErrorCount;
     recoverImu();
     ++recoveryCount;
     lastPollUs = micros();
     return;
   }
+  if (morePending) lastPollUs = micros() - FIFO_POLL_PERIOD_US;
   if (!frameCount) return;
   lastValidSampleMs = nowMs;
   for (uint8_t i = 0; i < frameCount; ++i) processSample(frames[i]);
